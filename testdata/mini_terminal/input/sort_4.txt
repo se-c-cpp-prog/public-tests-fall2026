@@ -1,0 +1,2 @@
+sort nums.txt --num --unique
+exit

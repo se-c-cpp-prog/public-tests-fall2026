@@ -1,0 +1,7 @@
+cat --path input.txt --print_width 5
+12345
+6
+qwert
+y
+meow
+exit

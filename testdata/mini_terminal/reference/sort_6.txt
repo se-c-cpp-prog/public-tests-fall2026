@@ -1,0 +1,8 @@
+sort abc.txt --ignore_case
+a
+AA
+b
+BB
+C
+cc
+exit

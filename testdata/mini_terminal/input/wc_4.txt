@@ -1,0 +1,2 @@
+wc input2.txt -c
+exit

@@ -1,0 +1,7 @@
+diff diff1.txt diff2.txt
+2 - b
+2 + c
+
+3 - 123
+3 + 231
+exit

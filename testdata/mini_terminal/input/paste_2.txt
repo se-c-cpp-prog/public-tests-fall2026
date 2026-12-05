@@ -1,0 +1,2 @@
+paste col3.txt col4.txt
+exit

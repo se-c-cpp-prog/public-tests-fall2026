@@ -1,0 +1,8 @@
+sort abc.txt --reverse --range 2,4
+a
+AA
+b
+C
+BB
+cc
+exit

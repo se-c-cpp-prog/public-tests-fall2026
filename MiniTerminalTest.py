@@ -7,7 +7,7 @@ import testbuild
 
 import Utils
 
-from typing import Union, Iterable, List, Dict, Any, Optional
+from typing import Optional
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -47,35 +47,14 @@ class BatchTestData:
 	category: str
 
 class __BatchExpected(testbuild.Expected):
-	def __init__(self, output_filename: str, reference_filename: str) -> None:
+	def __init__(self, output_filename: Optional[str], reference_filename: str) -> None:
 		self.__output_filename = output_filename
 		self.__reference_filename = reference_filename
 
 	def test(self, run: testbuild.Run, runned: testbuild.Runned) -> testbuild.CheckReturn:
-		workdir = runned.get_workdir()
-
-		input_file = None
-		args = list(run.args)
-		for i, arg in enumerate(args):
-			if arg == "--input" and i + 1 < len(args):
-				input_file = args[i + 1]
-				break
-
-		if not input_file:
-			return testbuild.Verdict(
-				testbuild.VerdictCode.EXPECTATION,
-				"no --input argument found"
-			)
-
-		import subprocess
-		result = subprocess.run(
-			[runned.executable, "--input", input_file],
-			cwd=workdir,
-			capture_output=True,
-			text=True,
-			timeout=10,
-		)
-		actual = result.stdout.strip()
+		actual = runned.stdout_text.strip()
+		if self.__output_filename:
+			actual = Path(self.__output_filename).read_text(encoding="utf-8").strip()
 
 		reference = Path(self.__reference_filename).read_text(encoding="utf-8").strip()
 
@@ -84,6 +63,7 @@ class __BatchExpected(testbuild.Expected):
 				testbuild.VerdictCode.EXPECTATION,
 				f"output mismatch\n--- expected (reference) ---\n{reference}\n--- actual (output) ---\n{actual}"
 			)
+
 		return testbuild.OK
 
 def __get_tester() -> testbuild.Tester:
@@ -93,90 +73,43 @@ def __get_tester() -> testbuild.Tester:
 	__INPUT_DIR_ABS = os.path.realpath(__INPUT_DIR)
 	__BATCH_SEED_ABS = os.path.realpath(__BATCH_SEED)
 
-	with tester.group("help batch", categories = ["help"]) as group:
-		for f in ["help_1.txt", "help_2.txt"]:
-			input_path = os.path.join(__INPUT_DIR_ABS, f)
-			if not os.path.exists(input_path):
-				continue
-			output_path = f.replace(".txt", "_out.txt")
-			ref_path = os.path.join(__REFERENCE_DIR, output_path)
-			with group.test(f"batch {f}", seed_directory = __BATCH_SEED_ABS) as test:
-				test.args = ["--input", input_path, "--output", output_path]
-				test.expected = __BatchExpected(output_path, ref_path)
-				test.returncode_policy = testbuild.ReturnCodePolicy.SHOULD_BE_ZERO
-				test.timeout = 5.0
+	for is_stdout, per_group_name in [
+		(False, "write to file"),
+		(True, "write to stdout")
+	]:
+		for basename, n in [
+			("exit", 1),
+			("cat", 4),
+			("wc", 5),
+			("sort", 6),
+			("paste", 3),
+			("diff", 3)
+		]:
+			with tester.group(f"{basename} batch ({per_group_name})", categories = [f"{basename}"]) as group:
+				for i in range(n):
+					j = i + 1
+					f = f"{basename}_{j}.txt"
 
-	with tester.group("exit batch", categories = ["exit"]) as group:
-		input_path = os.path.join(__INPUT_DIR_ABS, "exit_1.txt")
-		if os.path.exists(input_path):
-			output_path = "exit_1_out.txt"
-			ref_path = os.path.join(__REFERENCE_DIR, output_path)
-			with group.test("batch exit", seed_directory = __BATCH_SEED_ABS) as test:
-				test.args = ["--input", input_path, "--output", output_path]
-				test.expected = __BatchExpected(output_path, ref_path)
-				test.returncode_policy = testbuild.ReturnCodePolicy.SHOULD_BE_ZERO
-				test.timeout = 5.0
+					input_path = os.path.join(__INPUT_DIR_ABS, f)
+					
+					output_path = None
+					if not is_stdout:
+						output_path = os.path.join(__OUTPUT_DIR, f)
 
-	with tester.group("cat batch", categories = ["cat"]) as group:
-		for f in ["cat_1.txt", "cat_2.txt", "cat_3.txt"]:
-			input_path = os.path.join(__INPUT_DIR_ABS, f)
-			if not os.path.exists(input_path):
-				continue
-			output_path = f.replace(".txt", "_out.txt")
-			ref_path = os.path.join(__REFERENCE_DIR, output_path)
-			with group.test(f"batch {f}", seed_directory = __BATCH_SEED_ABS) as test:
-				test.args = ["--input", input_path, "--output", output_path]
-				test.expected = __BatchExpected(output_path, ref_path)
-				test.returncode_policy = testbuild.ReturnCodePolicy.SHOULD_BE_ZERO
-				test.timeout = 5.0
-
-	with tester.group("wc batch", categories = ["wc"]) as group:
-		for f in ["wc_1.txt", "wc_2.txt"]:
-			input_path = os.path.join(__INPUT_DIR_ABS, f)
-			if not os.path.exists(input_path):
-				continue
-			output_path = f.replace(".txt", "_out.txt")
-			ref_path = os.path.join(__REFERENCE_DIR, output_path)
-			with group.test(f"batch {f}", seed_directory = __BATCH_SEED_ABS) as test:
-				test.args = ["--input", input_path, "--output", output_path]
-				test.expected = __BatchExpected(output_path, ref_path)
-				test.returncode_policy = testbuild.ReturnCodePolicy.SHOULD_BE_ZERO
-				test.timeout = 5.0
-
-	with tester.group("sort batch", categories = ["sort"]) as group:
-		for f in ["sort_1.txt", "sort_2.txt"]:
-			input_path = os.path.join(__INPUT_DIR_ABS, f)
-			if not os.path.exists(input_path):
-				continue
-			output_path = f.replace(".txt", "_out.txt")
-			ref_path = os.path.join(__REFERENCE_DIR, output_path)
-			with group.test(f"batch {f}", seed_directory = __BATCH_SEED_ABS) as test:
-				test.args = ["--input", input_path, "--output", output_path]
-				test.expected = __BatchExpected(output_path, ref_path)
-				test.returncode_policy = testbuild.ReturnCodePolicy.SHOULD_BE_ZERO
-				test.timeout = 5.0
-
-	with tester.group("diff batch", categories = ["diff"]) as group:
-		input_path = os.path.join(__INPUT_DIR_ABS, "diff_1.txt")
-		if os.path.exists(input_path):
-			output_path = "diff_1_out.txt"
-			ref_path = os.path.join(__REFERENCE_DIR, output_path)
-			with group.test("batch diff equal", seed_directory = __BATCH_SEED_ABS) as test:
-				test.args = ["--input", input_path, "--output", output_path]
-				test.expected = __BatchExpected(output_path, ref_path)
-				test.returncode_policy = testbuild.ReturnCodePolicy.SHOULD_BE_ZERO
-				test.timeout = 5.0
-
-	with tester.group("paste batch", categories = ["paste"]) as group:
-		input_path = os.path.join(__INPUT_DIR_ABS, "paste_1.txt")
-		if os.path.exists(input_path):
-			output_path = "paste_1_out.txt"
-			ref_path = os.path.join(__REFERENCE_DIR, output_path)
-			with group.test("batch paste", seed_directory = __BATCH_SEED_ABS) as test:
-				test.args = ["--input", input_path, "--output", output_path]
-				test.expected = __BatchExpected(output_path, ref_path)
-				test.returncode_policy = testbuild.ReturnCodePolicy.SHOULD_BE_ZERO
-				test.timeout = 5.0
+					ref_path = __REFERENCE_DIR
+					if is_stdout:
+						ref_path = os.path.join(ref_path, f.replace(".txt", "_stdout.txt"))
+					else:
+						ref_path = os.path.join(ref_path, f)
+					
+					with group.test(f"batch {j} (see '{f}' as input)", seed_directory = __BATCH_SEED_ABS) as test:
+						test.args = ["--input", input_path]
+						if not is_stdout:
+							test.args += ["--output", output_path]
+					
+						test.expected = __BatchExpected(output_path, ref_path)
+						test.returncode_policy = testbuild.ReturnCodePolicy.SHOULD_BE_ZERO
+						test.timeout = 5.0
 
 	with tester.group("cat interactive", categories = ["cat"]) as group:
 		# Create temporary test file in workdir

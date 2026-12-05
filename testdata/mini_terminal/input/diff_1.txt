@@ -1,2 +1,2 @@
-diff file_a.txt file_b.txt
+diff diff1.txt diff2.txt
 exit

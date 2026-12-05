@@ -1,2 +1,3 @@
-# Don't add outputs.
+# Don't add outputs and old, broken variants.
 *_out.txt
+*_old.txt

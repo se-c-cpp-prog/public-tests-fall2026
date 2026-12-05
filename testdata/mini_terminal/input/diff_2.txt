@@ -1,0 +1,2 @@
+diff --all diff1.txt diff2.txt
+exit
