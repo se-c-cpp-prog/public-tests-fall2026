@@ -315,7 +315,7 @@ def __get_tester() -> testbuild.Tester:
 			test.interactive([
 				testbuild.InteractiveStep(
 					input_line="diff -b file_a.txt file_b.txt",
-					expect_stdout=lambda s: "0x" in s.lower() if "0x" in s.lower() else "0x in stdout"
+					expect_stdout=lambda s: "1 = 98" in s.lower() if "1 = 98" in s.lower() else '"1 = 98" in stdout'
 				),
 				testbuild.InteractiveStep(input_line="exit"),
 			])

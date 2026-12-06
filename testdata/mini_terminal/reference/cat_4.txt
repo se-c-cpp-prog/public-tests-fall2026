@@ -1,4 +1,4 @@
-cat --path input.txt --print_width 5
+cat --path input3.txt --print_width 5
 12345
 6
 qwert
