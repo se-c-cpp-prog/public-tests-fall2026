@@ -86,11 +86,15 @@
 
 Ниже представлена таблица доступных для тестирования (как локально, так и автоматически в репозиториях) работ с названием набора тестов.
 
-| Задание               | Набор тестов                                   |
-|:----------------------|:-----------------------------------------------|
-| A + B                 | [`SumTest.py`](./SumTest.py)                   |
-| Матричный калькулятор | [`MathTest.py`](./MathTest.py)                 |
-| Mini Terminal         | [`MiniTerminalTest.py`](./MiniTerminalTest.py) |
+| Задание               | Набор тестов                                       |
+|:----------------------|:---------------------------------------------------|
+| A + B                 | [`SumTest.py`](./SumTest.py)                       |
+| Матричный калькулятор | [`MathTest.py`](./MathTest.py)                     |
+| Mini Terminal         | [`MiniTerminalTest.py`](./MiniTerminalTest.py)     |
+| Image Converter       | [`ImageConverterTest.py`](./ImageConverterTest.py) |
+
+> [!NOTE]
+> Для задания `Image Converter` вам необходимо скачать архив с тестами, переместить или скопировать его в [`./testdata/`](./testdata/) и распаковать. В результате у вас должен появиться путь [`./testdata/image_converter/`](./testdata/image_converter/).
 
 > [!NOTE]
 > Вы можете запустить команду `python <набор тестов> --help` для получения справочной информации.
